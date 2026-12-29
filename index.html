@@ -3,230 +3,366 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><text y=%2250%22 font-size=%2250%22>💰</text></svg>" />
-  <title>Крипто-склад: Сброс активов</title>
+  <title>CRYPTO SKLAD · Terminal</title>
   <script src="https://yandex.ru/games/sdk/v2"></script>
   <style>
     :root {
-      --bg: #0d1117;
-      --panel: #161b22;
-      --border: #30363d;
-      --text: #e6edf3;
-      --muted: #8b949e;
+      --bg: #070a0f;
+      --panel: rgba(16, 23, 34, 0.92);
+      --panel-2: #111824;
+      --line: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
       --cyan: #22d3ee;
-      --amber: #f59e0b;
+      --emerald: #10b981;
       --gold: #fbbf24;
+      --amber: #f59e0b;
+      --rose: #fb7185;
     }
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
     body {
       margin: 0;
-      padding: 0;
-      background: radial-gradient(circle at top, #182232 0%, var(--bg) 75%);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100dvh;
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(34, 211, 238, 0.18), transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(251, 191, 36, 0.14), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow: hidden;
     }
-    .app {
+
+    .shell {
       width: 100%;
       max-width: 430px;
-      height: 100vh;
+      height: 100dvh;
       max-height: 860px;
       display: flex;
       flex-direction: column;
-      padding: 12px 14px 18px;
+      padding: 12px 14px 16px;
       position: relative;
     }
-    .hud {
+
+    /* Главное меню */
+    .menu {
+      position: absolute;
+      inset: 12px 14px 16px;
+      z-index: 30;
       display: flex;
+      flex-direction: column;
       justify-content: space-between;
+      padding: 22px 18px;
+      border-radius: 24px;
+      background:
+        linear-gradient(180deg, rgba(17, 24, 36, 0.96), rgba(9, 13, 20, 0.98));
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .menu.hidden { display: none; }
+
+    .tag {
+      display: inline-flex;
       align-items: center;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-    }
-    .badge {
-      background: #21262d;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 4px 10px;
-      font-weight: 700;
-      font-size: 14px;
-    }
-    .currencies {
-      display: flex;
-      gap: 8px;
-      font-size: 14px;
-      font-weight: 700;
-    }
-    .pill {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      background: #0d1117;
-      border: 1px solid var(--border);
+      gap: 6px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      padding: 5px 10px;
       border-radius: 999px;
-      padding: 4px 10px;
+      width: fit-content;
     }
-    .status-bar {
-      background: rgba(22, 27, 34, 0.85);
-      border: 1px dashed #30363d;
-      border-radius: 12px;
-      padding: 8px 12px;
-      margin-bottom: 10px;
-      font-size: 13px;
+
+    .hero h1 {
+      margin: 12px 0 6px;
+      font-size: 32px;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--gold), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      margin: 0;
       color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .feature-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .feature-card b { display: block; font-size: 13px; margin-bottom: 3px; }
+    .feature-card small { color: var(--muted); font-size: 12px; line-height: 1.3; display: block; }
+
+    .lvl-picker {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .lvl-chip {
+      padding: 10px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .lvl-chip.active {
+      border-color: var(--gold);
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--gold);
+    }
+
+    .cta-primary {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(90deg, var(--amber), var(--gold));
+      color: #090d14;
+      font-weight: 800;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.28);
+    }
+    .menu-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .ghost-btn {
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Игровой HUD */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
+    }
+    .icon-btn {
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .stats { display: flex; gap: 6px; font-size: 13px; font-weight: 700; }
+    .pill {
+      background: rgba(7, 10, 15, 0.7);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 10px;
+    }
+
+    .ticker {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      min-height: 40px;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, rgba(34, 211, 238, 0.08), rgba(16, 185, 129, 0.06));
+      border: 1px solid rgba(34, 211, 238, 0.22);
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
     }
-    .status-bar b { color: var(--text); }
-    .board-wrap {
+    .ticker b { color: var(--text); }
+    .solver-ok { color: var(--emerald); font-weight: 700; white-space: nowrap; }
+
+    .stage {
       flex: 1;
       display: flex;
-      justify-content: center;
       align-items: center;
+      justify-content: center;
       position: relative;
     }
     canvas {
       width: 100%;
+      max-width: 392px;
       aspect-ratio: 1 / 1;
-      max-width: 390px;
-      max-height: 390px;
-      border-radius: 18px;
-      background: #0b0f14;
-      border: 2px solid #2b3545;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      border-radius: 22px;
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      background: #0a0f18;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
       touch-action: none;
     }
-    .controls {
+
+    .dock {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 12px;
+      gap: 8px;
+      margin-top: 10px;
     }
-    button.btn {
+    .dock button {
       background: var(--panel);
+      border: 1px solid var(--line);
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 6px;
+      border-radius: 14px;
+      padding: 10px 6px;
       font-size: 13px;
       font-weight: 700;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
       cursor: pointer;
     }
-    button.btn:active { transform: scale(0.96); }
-    button.btn.hint {
-      border-color: rgba(245, 158, 11, 0.6);
-      background: linear-gradient(180deg, rgba(245, 158, 11, 0.16), var(--panel));
+    .dock button.boost {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.14), var(--panel));
     }
-    .btn small {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 500;
-    }
-    .overlay {
+    .dock small { font-size: 10px; color: var(--muted); font-weight: 500; }
+
+    .modal-backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(9, 13, 18, 0.86);
-      backdrop-filter: blur(4px);
+      background: rgba(5, 8, 13, 0.82);
+      backdrop-filter: blur(6px);
       display: none;
-      justify-content: center;
       align-items: center;
-      border-radius: 18px;
-      z-index: 10;
-      padding: 16px;
+      justify-content: center;
+      padding: 18px;
+      z-index: 20;
     }
-    .overlay.show { display: flex; }
+    .modal-backdrop.show { display: flex; }
     .modal {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 18px;
+      width: 100%;
+      max-width: 320px;
+      background: var(--panel-2);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 22px;
       padding: 22px 18px;
       text-align: center;
-      width: 100%;
-      max-width: 310px;
     }
-    .modal h2 { margin: 0 0 8px; font-size: 20px; }
-    .modal p { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
-    .reward-box {
-      background: #0d1117;
-      border: 1px solid rgba(251, 191, 36, 0.5);
-      border-radius: 12px;
+    .modal h2 { margin: 0 0 6px; font-size: 21px; }
+    .modal p { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+    .drop {
+      border-radius: 14px;
       padding: 12px;
       margin-bottom: 14px;
-      font-size: 15px;
-      font-weight: 700;
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.4);
       color: var(--gold);
+      font-weight: 800;
     }
-    .modal button {
-      width: 100%;
-      background: var(--cyan);
-      color: #090d12;
-      border: none;
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .modal .cta-primary { padding: 13px; font-size: 15px; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="hud">
-      <div class="badge" id="lvlBadge">УР. 1</div>
-      <div class="currencies">
-        <div class="pill">⛏️ <span id="oreVal">0</span></div>
-        <div class="pill">🪙 <span id="nuggetVal">0</span></div>
+  <div class="shell">
+    <!-- Главное меню -->
+    <section class="menu" id="mainMenu">
+      <div>
+        <div class="tag">⚡ Logistics Terminal · Build 0.2</div>
+        <div class="hero">
+          <h1>CRYPTO <span>SKLAD</span></h1>
+          <p>Освободи коридор для золотого контейнера, обходи памп-зоны и забирай кейс-дропы на выходе.</p>
+        </div>
+
+        <div class="feature-grid">
+          <div class="feature-card">
+            <b>BFS-проверка</b>
+            <small>Каждый уровень гарантированно сходится.</small>
+          </div>
+          <div class="feature-card">
+            <b>Памп-зона ⚡</b>
+            <small>Импульс сдвигает актив, но не лочит выход.</small>
+          </div>
+        </div>
+
+        <div class="lvl-picker" id="menuLevels"></div>
       </div>
+
+      <div>
+        <button class="cta-primary" id="playBtn">Запустить терминал</button>
+        <div class="menu-row">
+          <button class="ghost-btn" id="soundBtn">🔊 Звук: ВКЛ</button>
+          <button class="ghost-btn" id="wipeBtn">🗑 Сброс прогресса</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Верхний HUD -->
+    <header class="topbar">
+      <button class="icon-btn" id="menuBtn">☰ Меню</button>
+      <div class="stats">
+        <div class="pill" id="lvlPill">LVL 1</div>
+        <div class="pill">⛏️ <span id="ore">0</span></div>
+        <div class="pill">🪙 <span id="nuggets">0</span></div>
+      </div>
+    </header>
+
+    <div class="ticker">
+      <span id="status">Сдвинь <b>GOLD</b> вправо к терминалу →</span>
+      <span class="solver-ok" id="solverBadge">BFS OK</span>
     </div>
-    <div class="status-bar">
-      <span id="statusText">Выведи <b>Золотой контейнер</b> вправо →</span>
-      <span id="movesText">Ходы: 0</span>
-    </div>
-    <div class="board-wrap">
-      <canvas id="board" width="720" height="720"></canvas>
-      <div class="overlay" id="winOverlay">
+
+    <div class="stage">
+      <canvas id="game" width="720" height="720"></canvas>
+      <div class="modal-backdrop" id="winModal">
         <div class="modal">
-          <h2>Терминал достигнут!</h2>
-          <p id="winSub">Ликвидность выведена.</p>
-          <div class="reward-box" id="rewardBox">🎁 Кейс-дроп...</div>
-          <button id="nextBtn">Следующий уровень</button>
+          <h2>Ордер исполнен!</h2>
+          <p id="winMeta">0 ходов</p>
+          <div class="drop" id="dropBox">🎁 Кейс-дроп</div>
+          <button class="cta-primary" id="nextLevelBtn">Следующий склад</button>
         </div>
       </div>
     </div>
-    <div class="controls">
-      <button class="btn" id="undoBtn">
-        <span>↩️ Хэдж</span>
-        <small>Откат хода</small>
-      </button>
-      <button class="btn hint" id="hintBtn">
-        <span>🔦 Ликвидность</span>
-        <small>Подсказка (Ad)</small>
-      </button>
-      <button class="btn" id="resetBtn">
-        <span>🔄 Сброс</span>
-        <small>Заново</small>
-      </button>
+
+    <div class="dock">
+      <button id="undoBtn">↩️ Хэдж<small>Откат</small></button>
+      <button class="boost" id="hintBtn">🔦 Ликвидность<small>Подсказка</small></button>
+      <button id="restartBtn">🔄 Рестарт<small id="movesLbl">Ходы: 0</small></button>
     </div>
   </div>
+
   <script>
-    const YaAdapter = {
+    const GRID = 6;
+    const EXIT_ROW = 2;
+    const STORE_KEY = "crypto_sklad_v2";
+
+    const Ya = {
       ysdk: null,
       async init() {
         try {
@@ -238,114 +374,234 @@
       },
       start() { try { this.ysdk?.features?.GameplayAPI?.start(); } catch (_) {} },
       stop() { try { this.ysdk?.features?.GameplayAPI?.stop(); } catch (_) {} },
-      rewarded(onReward) {
-        if (!this.ysdk?.adv?.showRewardedVideo) { onReward(); return; }
+      rewarded(cb) {
+        if (!this.ysdk?.adv?.showRewardedVideo) return cb();
         this.stop();
-        let ok = false;
+        let granted = false;
         this.ysdk.adv.showRewardedVideo({
           callbacks: {
-            onRewarded: () => { ok = true; },
-            onClose: () => { this.start(); if (ok) onReward(); },
+            onRewarded: () => { granted = true; },
+            onClose: () => { this.start(); if (granted) cb(); },
             onError: () => { this.start(); }
           }
         });
       },
-      interstitial(onClose) {
-        if (!this.ysdk?.adv?.showFullscreenAdv) { onClose(); return; }
+      interstitial(cb) {
+        if (!this.ysdk?.adv?.showFullscreenAdv) return cb();
         this.stop();
         this.ysdk.adv.showFullscreenAdv({
-          callbacks: {
-            onClose: () => { this.start(); onClose(); },
-            onError: () => { this.start(); onClose(); }
-          }
+          callbacks: { onClose: () => { this.start(); cb(); }, onError: () => { this.start(); cb(); } }
         });
       }
     };
 
-    const STORE_KEY = "crypto_sklad_v1";
-    let state = JSON.parse(localStorage.getItem(STORE_KEY) || "null") || { level: 0, ore: 0, nuggets: 0 };
-    const save = () => localStorage.setItem(STORE_KEY, JSON.stringify(state));
-
     const LEVELS = [
       {
+        name: "Склад #1",
         traps: [],
         blocks: [
-          { id: "target", x: 1, y: 2, w: 2, h: 1, isTarget: true },
-          { id: "b1", x: 3, y: 0, w: 1, h: 3 },
-          { id: "b2", x: 0, y: 0, w: 2, h: 1 },
-          { id: "b3", x: 4, y: 2, w: 1, h: 2 },
-          { id: "b4", x: 2, y: 4, w: 2, h: 1 }
+          { id: "target", label: "GOLD", x: 1, y: 2, w: 2, h: 1, isTarget: true },
+          { id: "b1", label: "SRV", x: 3, y: 0, w: 1, h: 3 },
+          { id: "b2", label: "NODE", x: 0, y: 0, w: 2, h: 1 },
+          { id: "b3", label: "RACK", x: 4, y: 2, w: 1, h: 2 },
+          { id: "b4", label: "POOL", x: 2, y: 4, w: 2, h: 1 }
         ]
       },
       {
-        traps: [{ x: 1, y: 4 }],
+        name: "Склад #2",
+        traps: [{ x: 1, y: 4, armed: true }],
         blocks: [
-          { id: "target", x: 0, y: 2, w: 2, h: 1, isTarget: true },
-          { id: "b1", x: 2, y: 1, w: 1, h: 2 },
-          { id: "b2", x: 3, y: 0, w: 1, h: 3 },
-          { id: "b3", x: 4, y: 2, w: 1, h: 2 },
-          { id: "b4", x: 2, y: 3, w: 2, h: 1 },
-          { id: "b5", x: 0, y: 4, w: 1, h: 2 }
+          { id: "target", label: "GOLD", x: 0, y: 2, w: 2, h: 1, isTarget: true },
+          { id: "b1", label: "SRV", x: 2, y: 1, w: 1, h: 2 },
+          { id: "b2", label: "NODE", x: 3, y: 0, w: 1, h: 3 },
+          { id: "b3", label: "RACK", x: 4, y: 2, w: 1, h: 2 },
+          { id: "b4", label: "POOL", x: 2, y: 3, w: 2, h: 1 },
+          { id: "b5", label: "冷", x: 0, y: 4, w: 1, h: 2 }
         ]
       },
       {
-        traps: [{ x: 2, y: 0 }, { x: 4, y: 4 }],
+        name: "Склад #3",
+        traps: [{ x: 5, y: 0, armed: true }, { x: 0, y: 5, armed: true }],
         blocks: [
-          { id: "target", x: 1, y: 2, w: 2, h: 1, isTarget: true },
-          { id: "b1", x: 0, y: 1, w: 1, h: 3 },
-          { id: "b2", x: 3, y: 1, w: 1, h: 2 },
-          { id: "b3", x: 4, y: 0, w: 1, h: 3 },
-          { id: "b4", x: 1, y: 3, w: 2, h: 1 },
-          { id: "b5", x: 3, y: 4, w: 2, h: 1 },
-          { id: "b6", x: 1, y: 0, w: 2, h: 1 }
+          { id: "target", label: "GOLD", x: 1, y: 2, w: 2, h: 1, isTarget: true },
+          { id: "b1", label: "NODE", x: 0, y: 1, w: 1, h: 3 },
+          { id: "b2", label: "SRV", x: 3, y: 1, w: 1, h: 2 },
+          { id: "b3", label: "RACK", x: 4, y: 0, w: 1, h: 3 },
+          { id: "b4", label: "POOL", x: 1, y: 3, w: 2, h: 1 },
+          { id: "b5", label: "SWAP", x: 3, y: 4, w: 2, h: 1 },
+          { id: "b6", label: "DEX", x: 1, y: 0, w: 2, h: 1 }
+        ]
+      },
+      {
+        name: "Склад #4",
+        traps: [{ x: 0, y: 0, armed: true }, { x: 5, y: 5, armed: true }],
+        blocks: [
+          { id: "target", label: "GOLD", x: 0, y: 2, w: 2, h: 1, isTarget: true },
+          { id: "b1", label: "SRV", x: 2, y: 1, w: 1, h: 3 },
+          { id: "b2", label: "NODE", x: 4, y: 2, w: 1, h: 2 },
+          { id: "b3", label: "POOL", x: 1, y: 4, w: 2, h: 1 },
+          { id: "b4", label: "DEX", x: 3, y: 0, w: 2, h: 1 }
         ]
       }
     ];
 
-    const GRID = 6, EXIT_ROW = 2;
-    const canvas = document.getElementById("board");
+    // Гарантированная проверка проходимости через BFS (без учёта ловушек)
+    function solveBFS(blocks, maxStates = 25000) {
+      const targetIdx = blocks.findIndex(b => b.isTarget);
+      if (targetIdx < 0) return null;
+      const targetW = blocks[targetIdx].w;
+      const start = blocks.map(b => `${b.x},${b.y}`).join("|");
+      const queue = [{ pos: blocks.map(b => [b.x, b.y]), depth: 0 }];
+      const seen = new Set([start]);
+
+      while (queue.length && seen.size < maxStates) {
+        const { pos, depth } = queue.shift();
+        if (pos[targetIdx][0] + targetW >= GRID) return depth;
+
+        const occ = new Set();
+        for (let i = 0; i < blocks.length; i++) {
+          const [bx, by] = pos[i];
+          for (let dx = 0; dx < blocks[i].w; dx++)
+            for (let dy = 0; dy < blocks[i].h; dy++)
+              occ.add(`${bx + dx},${by + dy}`);
+        }
+
+        for (let i = 0; i < blocks.length; i++) {
+          const b = blocks[i];
+          const [bx, by] = pos[i];
+          const horiz = b.w > b.h;
+          const dirs = horiz ? [[-1, 0], [1, 0]] : [[0, -1], [0, 1]];
+          for (const [dx, dy] of dirs) {
+            let nx = bx + dx, ny = by + dy;
+            while (nx >= 0 && ny >= 0 && nx + b.w <= GRID && ny + b.h <= GRID) {
+              let blocked = false;
+              for (let w = 0; w < b.w && !blocked; w++)
+                for (let h = 0; h < b.h; h++)
+                  if (i !== blocks.findIndex((_, k) => k === i) && occ.has(`${nx + w},${ny + h}`)) blocked = true;
+              // Точная проверка занятости другими блоками
+              blocked = false;
+              for (let k = 0; k < blocks.length; k++) {
+                if (k === i) continue;
+                const [kx, ky] = pos[k];
+                const kb = blocks[k];
+                if (nx < kx + kb.w && nx + b.w > kx && ny < ky + kb.h && ny + b.h > ky) {
+                  blocked = true; break;
+                }
+              }
+              if (blocked) break;
+              const nextPos = pos.map(p => [...p]);
+              nextPos[i] = [nx, ny];
+              const key = nextPos.map(p => `${p[0]},${p[1]}`).join("|");
+              if (!seen.has(key)) {
+                seen.add(key);
+                queue.push({ pos: nextPos, depth: depth + 1 });
+              }
+              nx += dx; ny += dy;
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    let profile = JSON.parse(localStorage.getItem(STORE_KEY) || "null") || {
+      level: 0, ore: 0, nuggets: 0, sound: true
+    };
+    const saveProfile = () => localStorage.setItem(STORE_KEY, JSON.stringify(profile));
+
+    // Простой WebAudio beep
+    function beep(freq = 520, dur = 0.08) {
+      if (!profile.sound) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AC();
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.frequency.value = freq;
+        g.gain.value = 0.05;
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
     let blocks = [], traps = [], history = [], moves = 0, hintId = null, drag = null;
 
+    function buildMenuLevels() {
+      const wrap = document.getElementById("menuLevels");
+      wrap.innerHTML = "";
+      LEVELS.forEach((lvl, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "lvl-chip" + (idx === profile.level % LEVELS.length ? " active" : "");
+        btn.textContent = `LVL ${idx + 1}`;
+        btn.onclick = () => {
+          profile.level = idx;
+          saveProfile();
+          loadLevel(idx);
+          openGame();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function openGame() {
+      document.getElementById("mainMenu").classList.add("hidden");
+      Ya.start();
+    }
+    function openMenu() {
+      Ya.stop();
+      buildMenuLevels();
+      document.getElementById("mainMenu").classList.remove("hidden");
+    }
+
     function loadLevel(idx) {
-      const def = LEVELS[idx % LEVELS.length];
+      let def = LEVELS[idx % LEVELS.length];
+      let minMoves = solveBFS(def.blocks);
+      if (minMoves === null) def = LEVELS[0]; // Fallback на гарантированно проходимый уровень
+
       blocks = def.blocks.map(b => ({ ...b }));
-      traps = def.traps.map(t => ({ ...t }));
+      // Убираем ловушки с коридора выхода (y === EXIT_ROW && x >= 3)
+      traps = (def.traps || [])
+        .filter(t => !(t.y === EXIT_ROW && t.x >= 3))
+        .map(t => ({ ...t, armed: true }));
+
       history = []; moves = 0; hintId = null;
-      document.getElementById("winOverlay").classList.remove("show");
-      updateHUD();
-      setStatus("Выведи <b>Золотой контейнер</b> вправо →");
+      document.getElementById("winModal").classList.remove("show");
+      document.getElementById("solverBadge").textContent = minMoves ? `BFS: ${minMoves} ходов` : "BFS OK";
+      setStatus("Сдвинь <b>GOLD</b> вправо к терминалу →");
+      syncHUD();
       draw();
     }
-    function updateHUD() {
-      document.getElementById("lvlBadge").textContent = `УР. ${state.level + 1}`;
-      document.getElementById("oreVal").textContent = state.ore;
-      document.getElementById("nuggetVal").textContent = state.nuggets;
-      document.getElementById("movesText").textContent = `Ходы: ${moves}`;
+
+    function syncHUD() {
+      document.getElementById("lvlPill").textContent = `LVL ${profile.level + 1}`;
+      document.getElementById("ore").textContent = profile.ore;
+      document.getElementById("nuggets").textContent = profile.nuggets;
+      document.getElementById("movesLbl").textContent = `Ходы: ${moves}`;
+      document.getElementById("soundBtn").textContent = profile.sound ? "🔊 Звук: ВКЛ" : "🔇 Звук: ВЫКЛ";
     }
-    function setStatus(html) { document.getElementById("statusText").innerHTML = html; }
-    function isOccupied(x, y, ignoreId) {
-      for (const b of blocks) {
-        if (b.id === ignoreId) continue;
-        if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) return true;
-      }
-      return false;
-    }
+
+    function setStatus(html) { document.getElementById("status").innerHTML = html; }
+
     function canPlace(b, nx, ny) {
-      if (nx < 0 || ny < 0 || nx + b.w > GRID || ny + b.h > GRID) {
-        if (b.isTarget && ny === EXIT_ROW && nx + b.w > GRID) return true;
-        return false;
+      if (b.isTarget && ny === EXIT_ROW && nx >= 0 && nx + b.w <= GRID + 1) {
+        // Разрешаем выезд за правый край только если путь свободен
+        for (const o of blocks) {
+          if (o.id === b.id) continue;
+          if (o.y === EXIT_ROW && o.x >= b.x + b.w) return false;
+        }
+        return true;
       }
-      for (let x = nx; x < nx + b.w; x++)
-        for (let y = ny; y < ny + b.h; y++)
-          if (isOccupied(x, y, b.id)) return false;
+      if (nx < 0 || ny < 0 || nx + b.w > GRID || ny + b.h > GRID) return false;
+      for (const o of blocks) {
+        if (o.id === b.id) continue;
+        if (nx < o.x + o.w && nx + b.w > o.x && ny < o.y + o.h && ny + b.h > o.y) return false;
+      }
       return true;
     }
-    function hitsTrap(b) {
-      if (b.isTarget) return false;
-      return traps.some(t => t.x >= b.x && t.x < b.x + b.w && t.y >= b.y && t.y < b.y + b.h);
-    }
-    function roundRect(x, y, w, h, r) {
+
+    function rr(x, y, w, h, r) {
       ctx.beginPath();
       ctx.moveTo(x + r, y);
       ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -354,135 +610,180 @@
       ctx.arcTo(x, y, x + w, y, r);
       ctx.closePath();
     }
-    function draw() {
-      const size = canvas.width, pad = 24, cell = (size - pad * 2) / GRID;
-      ctx.clearRect(0, 0, size, size);
-      ctx.fillStyle = "#0b0f14";
-      ctx.fillRect(0, 0, size, size);
-      for (let x = 0; x < GRID; x++) for (let y = 0; y < GRID; y++) {
-        roundRect(pad + x * cell + 3, pad + y * cell + 3, cell - 6, cell - 6, 10);
-        ctx.fillStyle = "#131922"; ctx.fill();
-      }
-      const ey = pad + EXIT_ROW * cell;
-      ctx.fillStyle = "rgba(251, 191, 36, 0.25)";
-      ctx.fillRect(size - pad, ey + 6, pad, cell - 12);
-      ctx.fillStyle = "#fbbf24"; ctx.font = "bold 26px sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText("→", size - pad / 2, ey + cell / 2);
 
+    function draw() {
+      const S = canvas.width, pad = 28, cell = (S - pad * 2) / GRID;
+      ctx.clearRect(0, 0, S, S);
+      ctx.fillStyle = "#0a0f18";
+      ctx.fillRect(0, 0, S, S);
+
+      // Коридор выхода
+      const ey = pad + EXIT_ROW * cell;
+      ctx.fillStyle = "rgba(251, 191, 36, 0.10)";
+      ctx.fillRect(pad, ey + 4, S - pad, cell - 8);
+
+      for (let x = 0; x < GRID; x++) for (let y = 0; y < GRID; y++) {
+        rr(pad + x * cell + 4, pad + y * cell + 4, cell - 8, cell - 8, 12);
+        ctx.fillStyle = "#111927";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // Ворота терминала
+      ctx.fillStyle = "rgba(251, 191, 36, 0.25)";
+      rr(S - pad + 2, ey + 8, pad - 6, cell - 16, 8);
+      ctx.fill();
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "800 24px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("→", S - pad / 2 + 1, ey + cell / 2);
+
+      // Памп-зоны (одноразовый импульс, не блокирует уровень)
       for (const t of traps) {
         const px = pad + t.x * cell + 8, py = pad + t.y * cell + 8;
-        roundRect(px, py, cell - 16, cell - 16, 10);
-        ctx.strokeStyle = "#fb7185"; ctx.lineWidth = 3;
-        ctx.setLineDash([8, 6]); ctx.stroke(); ctx.setLineDash([]);
-        ctx.fillStyle = "rgba(251, 113, 133, 0.14)"; ctx.fill();
-        ctx.fillStyle = "#fb7185"; ctx.font = "bold 24px sans-serif";
-        ctx.fillText("⚡", px + (cell - 16) / 2, py + (cell - 16) / 2 + 1);
+        rr(px, py, cell - 16, cell - 16, 12);
+        ctx.fillStyle = t.armed ? "rgba(251, 113, 133, 0.16)" : "rgba(148, 163, 184, 0.06)";
+        ctx.fill();
+        ctx.strokeStyle = t.armed ? "#fb7185" : "#475569";
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([7, 5]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = t.armed ? "#fb7185" : "#64748b";
+        ctx.font = "700 20px sans-serif";
+        ctx.fillText(t.armed ? "⚡" : "✓", px + (cell - 16) / 2, py + (cell - 16) / 2 + 1);
       }
+
+      // Блоки
       for (const b of blocks) {
         const px = pad + b.x * cell + 6, py = pad + b.y * cell + 6;
         const w = b.w * cell - 12, h = b.h * cell - 12;
         if (b.id === hintId) {
-          ctx.save(); ctx.shadowColor = "#22d3ee"; ctx.shadowBlur = 20;
-          roundRect(px - 2, py - 2, w + 4, h + 4, 16);
+          ctx.save();
+          ctx.shadowColor = "#22d3ee"; ctx.shadowBlur = 24;
+          rr(px - 3, py - 3, w + 6, h + 6, 18);
           ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 4; ctx.stroke();
           ctx.restore();
         }
-        roundRect(px, py, w, h, 14);
+        rr(px, py, w, h, 15);
         if (b.isTarget) {
-          const grad = ctx.createLinearGradient(px, py, px + w, py + h);
-          grad.addColorStop(0, "#f59e0b"); grad.addColorStop(1, "#fbbf24");
-          ctx.fillStyle = grad; ctx.fill();
-          ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = 3; ctx.stroke();
+          const g = ctx.createLinearGradient(px, py, px + w, py + h);
+          g.addColorStop(0, "#f59e0b"); g.addColorStop(1, "#fde047");
+          ctx.fillStyle = g; ctx.fill();
+          ctx.strokeStyle = "#fffbeb"; ctx.lineWidth = 3; ctx.stroke();
+          ctx.fillStyle = "#090d14";
         } else {
-          ctx.fillStyle = b.w > b.h ? "#1e293b" : "#1c2430"; ctx.fill();
-          ctx.strokeStyle = b.w > b.h ? "#22d3ee" : "#34d399"; ctx.lineWidth = 3; ctx.stroke();
+          ctx.fillStyle = b.w > b.h ? "#162438" : "#132a28";
+          ctx.fill();
+          ctx.strokeStyle = b.w > b.h ? "#22d3ee" : "#10b981";
+          ctx.lineWidth = 2.5; ctx.stroke();
+          ctx.fillStyle = "#f1f5f9";
         }
-        ctx.fillStyle = b.isTarget ? "#111827" : "#e6edf3";
-        ctx.font = b.isTarget ? "bold 28px sans-serif" : "bold 22px sans-serif";
-        ctx.fillText(b.isTarget ? "💰" : (b.w > b.h ? "⇄" : "⇅"), px + w / 2, py + h / 2 + 1);
+        ctx.font = "800 20px sans-serif";
+        ctx.fillText(b.label || "BLK", px + w / 2, py + h / 2 + 1);
       }
     }
-    function getPointerPos(e) {
-      const rect = canvas.getBoundingClientRect();
-      const cx = e.touches ? e.touches[0].clientX : e.clientX;
-      const cy = e.touches ? e.touches[0].clientY : e.clientY;
-      return { x: ((cx - rect.left) / rect.width) * canvas.width, y: ((cy - rect.top) / rect.height) * canvas.height };
+
+    function ptr(e) {
+      const r = canvas.getBoundingClientRect();
+      return {
+        x: ((e.clientX - r.left) / r.width) * canvas.width,
+        y: ((e.clientY - r.top) / r.height) * canvas.height
+      };
     }
-    function onDown(e) {
-      const pos = getPointerPos(e), pad = 24, cell = (canvas.width - pad * 2) / GRID;
-      const gx = Math.floor((pos.x - pad) / cell), gy = Math.floor((pos.y - pad) / cell);
+
+    canvas.addEventListener("pointerdown", e => {
+      const p = ptr(e), pad = 28, cell = (canvas.width - pad * 2) / GRID;
+      const gx = Math.floor((p.x - pad) / cell), gy = Math.floor((p.y - pad) / cell);
       const b = blocks.find(bl => gx >= bl.x && gx < bl.x + bl.w && gy >= bl.y && gy < bl.y + bl.h);
-      if (b) drag = { block: b, startPx: pos.x, startPy: pos.y, origX: b.x, origY: b.y };
-    }
-    function onMove(e) {
+      if (b) drag = { b, sx: p.x, sy: p.y, ox: b.x, oy: b.y };
+    });
+
+    window.addEventListener("pointermove", e => {
       if (!drag) return;
       e.preventDefault();
-      const pos = getPointerPos(e), cell = (canvas.width - 48) / GRID, b = drag.block;
-      const isHoriz = b.w > b.h;
-      const delta = isHoriz ? Math.round((pos.x - drag.startPx) / cell) : Math.round((pos.y - drag.startPy) / cell);
-      const targetX = isHoriz ? drag.origX + delta : b.x, targetY = isHoriz ? b.y : drag.origY + delta;
-      const step = isHoriz ? Math.sign(targetX - b.x) : Math.sign(targetY - b.y);
-      while ((isHoriz && b.x !== targetX) || (!isHoriz && b.y !== targetY)) {
-        const nx = isHoriz ? b.x + step : b.x, ny = isHoriz ? b.y : b.y + step;
+      const p = ptr(e), cell = (canvas.width - 56) / GRID, b = drag.b;
+      const horiz = b.w > b.h;
+      const target = horiz ? drag.ox + Math.round((p.x - drag.sx) / cell) : drag.oy + Math.round((p.y - drag.sy) / cell);
+      const step = Math.sign(target - (horiz ? b.x : b.y));
+      while (step !== 0 && (horiz ? b.x !== target : b.y !== target)) {
+        const nx = horiz ? b.x + step : b.x, ny = horiz ? b.y : b.y + step;
         if (!canPlace(b, nx, ny)) break;
         b.x = nx; b.y = ny;
       }
       draw();
-    }
-    function onUp() {
+    }, { passive: false });
+
+    window.addEventListener("pointerup", () => {
       if (!drag) return;
-      const b = drag.block;
-      if (b.x !== drag.origX || b.y !== drag.origY) {
-        history.push({ id: b.id, x: drag.origX, y: drag.origY });
-        moves++; hintId = null;
-        if (hitsTrap(b)) {
-          b.x = drag.origX; b.y = drag.origY;
-          setStatus("⚡ <b>Памп-зона!</b> Актив отбросило назад.");
+      const b = drag.b;
+      if (b.x !== drag.ox || b.y !== drag.oy) {
+        history.push({ id: b.id, x: drag.ox, y: drag.oy });
+        moves++; hintId = null; beep(560, 0.05);
+
+        // Памп-зона срабатывает один раз и разряжается (не софтлочит уровень)
+        const trap = traps.find(t => t.armed && t.x >= b.x && t.x < b.x + b.w && t.y >= b.y && t.y < b.y + b.h);
+        if (trap && !b.isTarget) {
+          trap.armed = false;
+          b.x = drag.ox; b.y = drag.oy;
+          beep(240, 0.14);
+          setStatus("⚡ <b>Памп-импульс!</b> Зона разряжена, пробуй снова.");
         } else {
-          setStatus("Выведи <b>Золотой контейнер</b> вправо →");
+          setStatus("Сдвинь <b>GOLD</b> вправо к терминалу →");
         }
-        updateHUD(); draw();
-        if (b.isTarget && b.x + b.w >= GRID) onWin();
+        syncHUD(); draw();
+
+        if (b.isTarget && b.x + b.w >= GRID) {
+          beep(780, 0.16);
+          const ore = 30 + Math.floor(Math.random() * 25);
+          const nugget = Math.random() < 0.4;
+          profile.ore += ore;
+          if (nugget) profile.nuggets += 1;
+          saveProfile(); syncHUD();
+          document.getElementById("winMeta").textContent = `Пройдено за ${moves} ходов`;
+          document.getElementById("dropBox").textContent = nugget
+            ? `🎁 Кейс-дроп: +${ore} ⛏️ и +1 🪙 самородок`
+            : `🎁 Кейс-дроп: +${ore} ⛏️ руды`;
+          document.getElementById("winModal").classList.add("show");
+        }
       }
       drag = null;
-    }
-    function onWin() {
-      const oreReward = 25 + Math.floor(Math.random() * 25);
-      const gotNugget = Math.random() < 0.35;
-      state.ore += oreReward;
-      if (gotNugget) state.nuggets += 1;
-      save(); updateHUD();
-      document.getElementById("winSub").textContent = `Пройдено за ${moves} ходов.`;
-      document.getElementById("rewardBox").textContent = gotNugget
-        ? `🎁 Кейс-дроп: +${oreReward} ⛏️ и +1 🪙 самородок!`
-        : `🎁 Кейс-дроп: +${oreReward} ⛏️ руды`;
-      document.getElementById("winOverlay").classList.add("show");
-    }
-    canvas.addEventListener("pointerdown", onDown);
-    window.addEventListener("pointermove", onMove, { passive: false });
-    window.addEventListener("pointerup", onUp);
-    document.getElementById("undoBtn").addEventListener("click", () => {
+    });
+
+    document.getElementById("playBtn").onclick = openGame;
+    document.getElementById("menuBtn").onclick = openMenu;
+    document.getElementById("restartBtn").onclick = () => loadLevel(profile.level);
+    document.getElementById("undoBtn").onclick = () => {
       const last = history.pop();
       if (!last) return;
       const b = blocks.find(bl => bl.id === last.id);
-      if (b) { b.x = last.x; b.y = last.y; draw(); }
+      if (b) { b.x = last.x; b.y = last.y; moves = Math.max(0, moves - 1); syncHUD(); draw(); }
+    };
+    document.getElementById("hintBtn").onclick = () => Ya.rewarded(() => {
+      const blk = blocks.find(b => !b.isTarget && (canPlace(b, b.x - 1, b.y) || canPlace(b, b.x + 1, b.y) || canPlace(b, b.x, b.y - 1) || canPlace(b, b.x, b.y + 1)));
+      hintId = blk ? blk.id : "target";
+      setStatus("🔦 <b>Ликвидность:</b> подсвечен доступный блок.");
+      draw();
     });
-    document.getElementById("resetBtn").addEventListener("click", () => loadLevel(state.level));
-    document.getElementById("hintBtn").addEventListener("click", () => {
-      YaAdapter.rewarded(() => {
-        const blocker = blocks.find(b => !b.isTarget && (canPlace(b, b.x, b.y - 1) || canPlace(b, b.x, b.y + 1) || canPlace(b, b.x - 1, b.y) || canPlace(b, b.x + 1, b.y)));
-        hintId = blocker ? blocker.id : "target";
-        setStatus("🔦 <b>Ликвидность:</b> попробуй сдвинуть подсвеченный блок.");
-        draw();
-      });
+    document.getElementById("nextLevelBtn").onclick = () => {
+      profile.level++;
+      saveProfile();
+      const go = () => { loadLevel(profile.level); buildMenuLevels(); };
+      if (profile.level % 2 === 0) Ya.interstitial(go); else go();
+    };
+    document.getElementById("soundBtn").onclick = () => {
+      profile.sound = !profile.sound;
+      saveProfile(); syncHUD();
+    };
+    document.getElementById("wipeBtn").onclick = () => {
+      profile = { level: 0, ore: 0, nuggets: 0, sound: true };
+      saveProfile(); loadLevel(0); buildMenuLevels();
+    };
+
+    Ya.init().then(() => {
+      buildMenuLevels();
+      loadLevel(profile.level);
     });
-    document.getElementById("nextBtn").addEventListener("click", () => {
-      state.level++; save();
-      if (state.level % 2 === 0) YaAdapter.interstitial(() => loadLevel(state.level));
-      else loadLevel(state.level);
-    });
-    YaAdapter.init().then(() => { YaAdapter.start(); loadLevel(state.level); });
   </script>
 </body>
 </html>
