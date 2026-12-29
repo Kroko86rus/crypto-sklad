@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><text y=%2250%22 font-size=%2250%22>💰</text></svg>" />
+  <title>Крипто-склад: Сброс активов</title>
+  <script src="https://yandex.ru/games/sdk/v2"></script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --cyan: #22d3ee;
+      --amber: #f59e0b;
+      --gold: #fbbf24;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #182232 0%, var(--bg) 75%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    .app {
+      width: 100%;
+      max-width: 430px;
+      height: 100vh;
+      max-height: 860px;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 14px 18px;
+      position: relative;
+    }
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .badge {
+      background: #21262d;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .currencies {
+      display: flex;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .pill {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+    .status-bar {
+      background: rgba(22, 27, 34, 0.85);
+      border: 1px dashed #30363d;
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 40px;
+    }
+    .status-bar b { color: var(--text); }
+    .board-wrap {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+    canvas {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-width: 390px;
+      max-height: 390px;
+      border-radius: 18px;
+      background: #0b0f14;
+      border: 2px solid #2b3545;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      touch-action: none;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    button.btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 6px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    button.btn:active { transform: scale(0.96); }
+    button.btn.hint {
+      border-color: rgba(245, 158, 11, 0.6);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.16), var(--panel));
+    }
+    .btn small {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 13, 18, 0.86);
+      backdrop-filter: blur(4px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      border-radius: 18px;
+      z-index: 10;
+      padding: 16px;
+    }
+    .overlay.show { display: flex; }
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 18px;
+      text-align: center;
+      width: 100%;
+      max-width: 310px;
+    }
+    .modal h2 { margin: 0 0 8px; font-size: 20px; }
+    .modal p { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
+    .reward-box {
+      background: #0d1117;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .modal button {
+      width: 100%;
+      background: var(--cyan);
+      color: #090d12;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="hud">
+      <div class="badge" id="lvlBadge">УР. 1</div>
+      <div class="currencies">
+        <div class="pill">⛏️ <span id="oreVal">0</span></div>
+        <div class="pill">🪙 <span id="nuggetVal">0</span></div>
+      </div>
+    </div>
+    <div class="status-bar">
+      <span id="statusText">Выведи <b>Золотой контейнер</b> вправо →</span>
+      <span id="movesText">Ходы: 0</span>
+    </div>
+    <div class="board-wrap">
+      <canvas id="board" width="720" height="720"></canvas>
+      <div class="overlay" id="winOverlay">
+        <div class="modal">
+          <h2>Терминал достигнут!</h2>
+          <p id="winSub">Ликвидность выведена.</p>
+          <div class="reward-box" id="rewardBox">🎁 Кейс-дроп...</div>
+          <button id="nextBtn">Следующий уровень</button>
+        </div>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn" id="undoBtn">
+        <span>↩️ Хэдж</span>
+        <small>Откат хода</small>
+      </button>
+      <button class="btn hint" id="hintBtn">
+        <span>🔦 Ликвидность</span>
+        <small>Подсказка (Ad)</small>
+      </button>
+      <button class="btn" id="resetBtn">
+        <span>🔄 Сброс</span>
+        <small>Заново</small>
+      </button>
+    </div>
+  </div>
+  <script>
+    const YaAdapter = {
+      ysdk: null,
+      async init() {
+        try {
+          if (window.YaGames) {
+            this.ysdk = await YaGames.init();
+            this.ysdk?.features?.LoadingAPI?.ready();
+          }
+        } catch (_) {}
+      },
+      start() { try { this.ysdk?.features?.GameplayAPI?.start(); } catch (_) {} },
+      stop() { try { this.ysdk?.features?.GameplayAPI?.stop(); } catch (_) {} },
+      rewarded(onReward) {
+        if (!this.ysdk?.adv?.showRewardedVideo) { onReward(); return; }
+        this.stop();
+        let ok = false;
+        this.ysdk.adv.showRewardedVideo({
+          callbacks: {
+            onRewarded: () => { ok = true; },
+            onClose: () => { this.start(); if (ok) onReward(); },
+            onError: () => { this.start(); }
+          }
+        });
+      },
+      interstitial(onClose) {
+        if (!this.ysdk?.adv?.showFullscreenAdv) { onClose(); return; }
+        this.stop();
+        this.ysdk.adv.showFullscreenAdv({
+          callbacks: {
+            onClose: () => { this.start(); onClose(); },
+            onError: () => { this.start(); onClose(); }
+          }
+        });
+      }
+    };
+
+    const STORE_KEY = "crypto_sklad_v1";
+    let state = JSON.parse(localStorage.getItem(STORE_KEY) || "null") || { level: 0, ore: 0, nuggets: 0 };
+    const save = () => localStorage.setItem(STORE_KEY, JSON.stringify(state));
+
+    const LEVELS = [
+      {
+        traps: [],
+        blocks: [
+          { id: "target", x: 1, y: 2, w: 2, h: 1, isTarget: true },
+          { id: "b1", x: 3, y: 0, w: 1, h: 3 },
+          { id: "b2", x: 0, y: 0, w: 2, h: 1 },
+          { id: "b3", x: 4, y: 2, w: 1, h: 2 },
+          { id: "b4", x: 2, y: 4, w: 2, h: 1 }
+        ]
+      },
+      {
+        traps: [{ x: 1, y: 4 }],
+        blocks: [
+          { id: "target", x: 0, y: 2, w: 2, h: 1, isTarget: true },
+          { id: "b1", x: 2, y: 1, w: 1, h: 2 },
+          { id: "b2", x: 3, y: 0, w: 1, h: 3 },
+          { id: "b3", x: 4, y: 2, w: 1, h: 2 },
+          { id: "b4", x: 2, y: 3, w: 2, h: 1 },
+          { id: "b5", x: 0, y: 4, w: 1, h: 2 }
+        ]
+      },
+      {
+        traps: [{ x: 2, y: 0 }, { x: 4, y: 4 }],
+        blocks: [
+          { id: "target", x: 1, y: 2, w: 2, h: 1, isTarget: true },
+          { id: "b1", x: 0, y: 1, w: 1, h: 3 },
+          { id: "b2", x: 3, y: 1, w: 1, h: 2 },
+          { id: "b3", x: 4, y: 0, w: 1, h: 3 },
+          { id: "b4", x: 1, y: 3, w: 2, h: 1 },
+          { id: "b5", x: 3, y: 4, w: 2, h: 1 },
+          { id: "b6", x: 1, y: 0, w: 2, h: 1 }
+        ]
+      }
+    ];
+
+    const GRID = 6, EXIT_ROW = 2;
+    const canvas = document.getElementById("board");
+    const ctx = canvas.getContext("2d");
+    let blocks = [], traps = [], history = [], moves = 0, hintId = null, drag = null;
+
+    function loadLevel(idx) {
+      const def = LEVELS[idx % LEVELS.length];
+      blocks = def.blocks.map(b => ({ ...b }));
+      traps = def.traps.map(t => ({ ...t }));
+      history = []; moves = 0; hintId = null;
+      document.getElementById("winOverlay").classList.remove("show");
+      updateHUD();
+      setStatus("Выведи <b>Золотой контейнер</b> вправо →");
+      draw();
+    }
+    function updateHUD() {
+      document.getElementById("lvlBadge").textContent = `УР. ${state.level + 1}`;
+      document.getElementById("oreVal").textContent = state.ore;
+      document.getElementById("nuggetVal").textContent = state.nuggets;
+      document.getElementById("movesText").textContent = `Ходы: ${moves}`;
+    }
+    function setStatus(html) { document.getElementById("statusText").innerHTML = html; }
+    function isOccupied(x, y, ignoreId) {
+      for (const b of blocks) {
+        if (b.id === ignoreId) continue;
+        if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) return true;
+      }
+      return false;
+    }
+    function canPlace(b, nx, ny) {
+      if (nx < 0 || ny < 0 || nx + b.w > GRID || ny + b.h > GRID) {
+        if (b.isTarget && ny === EXIT_ROW && nx + b.w > GRID) return true;
+        return false;
+      }
+      for (let x = nx; x < nx + b.w; x++)
+        for (let y = ny; y < ny + b.h; y++)
+          if (isOccupied(x, y, b.id)) return false;
+      return true;
+    }
+    function hitsTrap(b) {
+      if (b.isTarget) return false;
+      return traps.some(t => t.x >= b.x && t.x < b.x + b.w && t.y >= b.y && t.y < b.y + b.h);
+    }
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+    function draw() {
+      const size = canvas.width, pad = 24, cell = (size - pad * 2) / GRID;
+      ctx.clearRect(0, 0, size, size);
+      ctx.fillStyle = "#0b0f14";
+      ctx.fillRect(0, 0, size, size);
+      for (let x = 0; x < GRID; x++) for (let y = 0; y < GRID; y++) {
+        roundRect(pad + x * cell + 3, pad + y * cell + 3, cell - 6, cell - 6, 10);
+        ctx.fillStyle = "#131922"; ctx.fill();
+      }
+      const ey = pad + EXIT_ROW * cell;
+      ctx.fillStyle = "rgba(251, 191, 36, 0.25)";
+      ctx.fillRect(size - pad, ey + 6, pad, cell - 12);
+      ctx.fillStyle = "#fbbf24"; ctx.font = "bold 26px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("→", size - pad / 2, ey + cell / 2);
+
+      for (const t of traps) {
+        const px = pad + t.x * cell + 8, py = pad + t.y * cell + 8;
+        roundRect(px, py, cell - 16, cell - 16, 10);
+        ctx.strokeStyle = "#fb7185"; ctx.lineWidth = 3;
+        ctx.setLineDash([8, 6]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = "rgba(251, 113, 133, 0.14)"; ctx.fill();
+        ctx.fillStyle = "#fb7185"; ctx.font = "bold 24px sans-serif";
+        ctx.fillText("⚡", px + (cell - 16) / 2, py + (cell - 16) / 2 + 1);
+      }
+      for (const b of blocks) {
+        const px = pad + b.x * cell + 6, py = pad + b.y * cell + 6;
+        const w = b.w * cell - 12, h = b.h * cell - 12;
+        if (b.id === hintId) {
+          ctx.save(); ctx.shadowColor = "#22d3ee"; ctx.shadowBlur = 20;
+          roundRect(px - 2, py - 2, w + 4, h + 4, 16);
+          ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 4; ctx.stroke();
+          ctx.restore();
+        }
+        roundRect(px, py, w, h, 14);
+        if (b.isTarget) {
+          const grad = ctx.createLinearGradient(px, py, px + w, py + h);
+          grad.addColorStop(0, "#f59e0b"); grad.addColorStop(1, "#fbbf24");
+          ctx.fillStyle = grad; ctx.fill();
+          ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = 3; ctx.stroke();
+        } else {
+          ctx.fillStyle = b.w > b.h ? "#1e293b" : "#1c2430"; ctx.fill();
+          ctx.strokeStyle = b.w > b.h ? "#22d3ee" : "#34d399"; ctx.lineWidth = 3; ctx.stroke();
+        }
+        ctx.fillStyle = b.isTarget ? "#111827" : "#e6edf3";
+        ctx.font = b.isTarget ? "bold 28px sans-serif" : "bold 22px sans-serif";
+        ctx.fillText(b.isTarget ? "💰" : (b.w > b.h ? "⇄" : "⇅"), px + w / 2, py + h / 2 + 1);
+      }
+    }
+    function getPointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: ((cx - rect.left) / rect.width) * canvas.width, y: ((cy - rect.top) / rect.height) * canvas.height };
+    }
+    function onDown(e) {
+      const pos = getPointerPos(e), pad = 24, cell = (canvas.width - pad * 2) / GRID;
+      const gx = Math.floor((pos.x - pad) / cell), gy = Math.floor((pos.y - pad) / cell);
+      const b = blocks.find(bl => gx >= bl.x && gx < bl.x + bl.w && gy >= bl.y && gy < bl.y + bl.h);
+      if (b) drag = { block: b, startPx: pos.x, startPy: pos.y, origX: b.x, origY: b.y };
+    }
+    function onMove(e) {
+      if (!drag) return;
+      e.preventDefault();
+      const pos = getPointerPos(e), cell = (canvas.width - 48) / GRID, b = drag.block;
+      const isHoriz = b.w > b.h;
+      const delta = isHoriz ? Math.round((pos.x - drag.startPx) / cell) : Math.round((pos.y - drag.startPy) / cell);
+      const targetX = isHoriz ? drag.origX + delta : b.x, targetY = isHoriz ? b.y : drag.origY + delta;
+      const step = isHoriz ? Math.sign(targetX - b.x) : Math.sign(targetY - b.y);
+      while ((isHoriz && b.x !== targetX) || (!isHoriz && b.y !== targetY)) {
+        const nx = isHoriz ? b.x + step : b.x, ny = isHoriz ? b.y : b.y + step;
+        if (!canPlace(b, nx, ny)) break;
+        b.x = nx; b.y = ny;
+      }
+      draw();
+    }
+    function onUp() {
+      if (!drag) return;
+      const b = drag.block;
+      if (b.x !== drag.origX || b.y !== drag.origY) {
+        history.push({ id: b.id, x: drag.origX, y: drag.origY });
+        moves++; hintId = null;
+        if (hitsTrap(b)) {
+          b.x = drag.origX; b.y = drag.origY;
+          setStatus("⚡ <b>Памп-зона!</b> Актив отбросило назад.");
+        } else {
+          setStatus("Выведи <b>Золотой контейнер</b> вправо →");
+        }
+        updateHUD(); draw();
+        if (b.isTarget && b.x + b.w >= GRID) onWin();
+      }
+      drag = null;
+    }
+    function onWin() {
+      const oreReward = 25 + Math.floor(Math.random() * 25);
+      const gotNugget = Math.random() < 0.35;
+      state.ore += oreReward;
+      if (gotNugget) state.nuggets += 1;
+      save(); updateHUD();
+      document.getElementById("winSub").textContent = `Пройдено за ${moves} ходов.`;
+      document.getElementById("rewardBox").textContent = gotNugget
+        ? `🎁 Кейс-дроп: +${oreReward} ⛏️ и +1 🪙 самородок!`
+        : `🎁 Кейс-дроп: +${oreReward} ⛏️ руды`;
+      document.getElementById("winOverlay").classList.add("show");
+    }
+    canvas.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointermove", onMove, { passive: false });
+    window.addEventListener("pointerup", onUp);
+    document.getElementById("undoBtn").addEventListener("click", () => {
+      const last = history.pop();
+      if (!last) return;
+      const b = blocks.find(bl => bl.id === last.id);
+      if (b) { b.x = last.x; b.y = last.y; draw(); }
+    });
+    document.getElementById("resetBtn").addEventListener("click", () => loadLevel(state.level));
+    document.getElementById("hintBtn").addEventListener("click", () => {
+      YaAdapter.rewarded(() => {
+        const blocker = blocks.find(b => !b.isTarget && (canPlace(b, b.x, b.y - 1) || canPlace(b, b.x, b.y + 1) || canPlace(b, b.x - 1, b.y) || canPlace(b, b.x + 1, b.y)));
+        hintId = blocker ? blocker.id : "target";
+        setStatus("🔦 <b>Ликвидность:</b> попробуй сдвинуть подсвеченный блок.");
+        draw();
+      });
+    });
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      state.level++; save();
+      if (state.level % 2 === 0) YaAdapter.interstitial(() => loadLevel(state.level));
+      else loadLevel(state.level);
+    });
+    YaAdapter.init().then(() => { YaAdapter.start(); loadLevel(state.level); });
+  </script>
+</body>
+</html>
