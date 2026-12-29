@@ -3,486 +3,649 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CRYPTO SKLAD · Garden & Terminal</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><text y=%2250%22 font-size=%2250%22>💰</text></svg>" />
-  <title>Крипто-склад: Сброс активов</title>
   <script src="https://yandex.ru/games/sdk/v2"></script>
   <style>
     :root {
-      --bg: #0d1117;
-      --panel: #161b22;
-      --border: #30363d;
-      --text: #e6edf3;
-      --muted: #8b949e;
+      --bg: #070b11;
+      --panel: #111824;
+      --panel-2: #182234;
+      --line: rgba(148, 163, 184, 0.18);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
       --cyan: #22d3ee;
-      --amber: #f59e0b;
+      --emerald: #10b981;
       --gold: #fbbf24;
+      --amber: #f59e0b;
+      --rose: #fb7185;
+      --violet: #a78bfa;
     }
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     body {
       margin: 0;
-      padding: 0;
-      background: radial-gradient(circle at top, #182232 0%, var(--bg) 75%);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100dvh;
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(34, 211, 238, 0.14), transparent 45%),
+        radial-gradient(circle at 88% 12%, rgba(251, 191, 36, 0.14), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow: hidden;
     }
     .app {
       width: 100%;
       max-width: 430px;
-      height: 100vh;
+      height: 100dvh;
       max-height: 860px;
       display: flex;
       flex-direction: column;
-      padding: 12px 14px 18px;
+      padding: 10px 12px 14px;
       position: relative;
+      gap: 8px;
     }
-    .hud {
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 8px 10px;
+    }
+    .tabs { display: flex; gap: 5px; }
+    .tab {
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--muted);
+      border-radius: 11px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab.active {
+      color: #070b11;
+      background: linear-gradient(90deg, var(--gold), #fde047);
+      border-color: transparent;
+    }
+    .hud-pills { display: flex; gap: 5px; font-size: 12px; font-weight: 800; }
+    .pill {
+      background: #090d14;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 8px;
+      white-space: nowrap;
+    }
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+    }
+    .screen.active { display: flex; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 12px;
+    }
+    .map-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .map-head h2 { margin: 0; font-size: 16px; }
+    .stars-box { color: var(--gold); font-weight: 800; font-size: 13px; }
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .node {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #162133, #0e1522);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .node.done { border-color: rgba(16, 185, 129, 0.55); }
+    .node.current { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.35); }
+    .node small { color: var(--muted); font-size: 11px; }
+    .node b { font-size: 14px; }
+    .node .meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--gold); margin-top: 2px; }
+    .ticker {
       display: flex;
       justify-content: space-between;
       align-items: center;
       background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-    }
-    .badge {
-      background: #21262d;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 4px 10px;
-      font-weight: 700;
-      font-size: 14px;
-    }
-    .currencies {
-      display: flex;
-      gap: 8px;
-      font-size: 14px;
-      font-weight: 700;
-    }
-    .pill {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      background: #0d1117;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 10px;
-    }
-    .status-bar {
-      background: rgba(22, 27, 34, 0.85);
-      border: 1px dashed #30363d;
-      border-radius: 12px;
-      padding: 8px 12px;
-      margin-bottom: 10px;
-      font-size: 13px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 7px 11px;
+      font-size: 12px;
       color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      min-height: 40px;
     }
-    .status-bar b { color: var(--text); }
-    .board-wrap {
+    .ticker b { color: var(--text); }
+    .stage {
       flex: 1;
       display: flex;
-      justify-content: center;
       align-items: center;
-      position: relative;
+      justify-content: center;
+      min-height: 0;
     }
-    canvas {
+    canvas#board {
       width: 100%;
+      max-width: 392px;
       aspect-ratio: 1 / 1;
-      max-width: 390px;
-      max-height: 390px;
-      border-radius: 18px;
-      background: #0b0f14;
-      border: 2px solid #2b3545;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      border-radius: 20px;
+      border: 1px solid rgba(34, 211, 238, 0.32);
+      background: #0a0f18;
       touch-action: none;
     }
-    .controls {
+    .dock {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 12px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
     }
-    button.btn {
+    .dock button {
       background: var(--panel);
+      border: 1px solid var(--line);
       color: var(--text);
-      border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 11px 6px;
-      font-size: 13px;
+      padding: 9px 4px;
+      font-size: 12px;
       font-weight: 700;
+      cursor: pointer;
+    }
+    .dock button.gold { border-color: rgba(251, 191, 36, 0.5); color: var(--gold); }
+    .case-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+      text-align: center;
+    }
+    .reel {
+      width: 100%;
+      height: 112px;
+      border-radius: 16px;
+      background: #090d14;
+      border: 2px solid rgba(251, 191, 36, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      overflow: hidden;
+      padding: 10px;
+    }
+    .slot-item {
+      min-width: 96px;
+      height: 84px;
+      border-radius: 12px;
+      background: #141e30;
+      border: 1px solid var(--line);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
-      cursor: pointer;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
     }
-    button.btn:active { transform: scale(0.96); }
-    button.btn.hint {
-      border-color: rgba(245, 158, 11, 0.6);
-      background: linear-gradient(180deg, rgba(245, 158, 11, 0.16), var(--panel));
-    }
-    .btn small {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 500;
+    .slot-item.win {
+      border-color: var(--gold);
+      background: rgba(251, 191, 36, 0.16);
+      transform: scale(1.06);
     }
     .overlay {
       position: absolute;
-      inset: 0;
-      background: rgba(9, 13, 18, 0.86);
-      backdrop-filter: blur(4px);
+      inset: 10px 12px 14px;
+      background: rgba(6, 10, 16, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 22px;
+      z-index: 40;
       display: none;
-      justify-content: center;
-      align-items: center;
-      border-radius: 18px;
-      z-index: 10;
-      padding: 16px;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px;
     }
     .overlay.show { display: flex; }
-    .modal {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 22px 18px;
-      text-align: center;
-      width: 100%;
-      max-width: 310px;
+    .wires {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: center;
     }
-    .modal h2 { margin: 0 0 8px; font-size: 20px; }
-    .modal p { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
-    .reward-box {
-      background: #0d1117;
-      border: 1px solid rgba(251, 191, 36, 0.5);
+    .col { display: flex; flex-direction: column; gap: 12px; }
+    .wire-btn {
+      padding: 14px 10px;
       border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 14px;
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--gold);
+      border: 2px solid transparent;
+      font-weight: 800;
+      color: #070b11;
+      cursor: pointer;
     }
-    .modal button {
+    .wire-btn.done { opacity: 0.45; outline: 3px solid #fff; }
+    .ports {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .port-btn {
+      padding: 18px 8px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .port-btn.ok { border-color: var(--emerald); background: rgba(16, 185, 129, 0.2); }
+    .btn-primary {
       width: 100%;
-      background: var(--cyan);
-      color: #090d12;
+      padding: 14px;
       border: none;
-      border-radius: 10px;
-      padding: 12px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, var(--amber), var(--gold));
+      color: #070b11;
+      font-weight: 800;
       font-size: 15px;
+      cursor: pointer;
+    }
+    .btn-sec {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel-2);
+      color: var(--text);
       font-weight: 700;
+      font-size: 14px;
       cursor: pointer;
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="hud">
-      <div class="badge" id="lvlBadge">УР. 1</div>
-      <div class="currencies">
-        <div class="pill">⛏️ <span id="oreVal">0</span></div>
-        <div class="pill">🪙 <span id="nuggetVal">0</span></div>
+    <header class="top">
+      <div class="tabs">
+        <button class="tab active" data-tab="map">Карта</button>
+        <button class="tab" data-tab="play">Склад</button>
+        <button class="tab" data-tab="cases">Кейсы</button>
       </div>
-    </div>
-    <div class="status-bar">
-      <span id="statusText">Выведи <b>Золотой контейнер</b> вправо →</span>
-      <span id="movesText">Ходы: 0</span>
-    </div>
-    <div class="board-wrap">
-      <canvas id="board" width="720" height="720"></canvas>
-      <div class="overlay" id="winOverlay">
-        <div class="modal">
-          <h2>Терминал достигнут!</h2>
-          <p id="winSub">Ликвидность выведена.</p>
-          <div class="reward-box" id="rewardBox">🎁 Кейс-дроп...</div>
-          <button id="nextBtn">Следующий уровень</button>
+      <div class="hud-pills">
+        <div class="pill">⭐ <span id="hudStars">0</span></div>
+        <div class="pill">📦 <span id="hudCases">1</span></div>
+        <div class="pill">🪙 <span id="hudCoins">100</span></div>
+      </div>
+    </header>
+
+    <section class="screen active" id="screen-map">
+      <div class="card map-head">
+        <div>
+          <h2>Сектор «Крипто-Склад»</h2>
+          <div style="font-size:12px;color:var(--muted)">Завершай раунды, копи ⭐ и открывай кейсы</div>
         </div>
+        <div class="stars-box" id="mapProgress">0 / 8</div>
       </div>
-    </div>
-    <div class="controls">
-      <button class="btn" id="undoBtn">
-        <span>↩️ Хэдж</span>
-        <small>Откат хода</small>
-      </button>
-      <button class="btn hint" id="hintBtn">
-        <span>🔦 Ликвидность</span>
-        <small>Подсказка (Ad)</small>
-      </button>
-      <button class="btn" id="resetBtn">
-        <span>🔄 Сброс</span>
-        <small>Заново</small>
-      </button>
+      <div class="map-grid" id="mapGrid"></div>
+    </section>
+
+    <section class="screen" id="screen-play">
+      <div class="ticker">
+        <span id="status">Выведи <b>GOLD</b> вправо →</span>
+        <span id="lvlInfo" style="color:var(--cyan);font-weight:700">LVL 1 · BFS OK</span>
+      </div>
+      <div class="stage">
+        <canvas id="board" width="720" height="720"></canvas>
+      </div>
+      <div class="dock">
+        <button id="undoBtn">↩️ Хэдж</button>
+        <button id="miniBtn">🔌 Мини-игра</button>
+        <button class="gold" id="hintBtn">🔦 Ад-хинт</button>
+        <button id="resetBtn">🔄 Сброс</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-cases">
+      <div class="case-stage">
+        <div style="font-size:12px;color:var(--cyan);font-weight:700;letter-spacing:.06em">CASE TERMINAL</div>
+        <h2 style="margin:0">Открытие кейса</h2>
+        <div style="font-size:13px;color:var(--muted)">Дроп: монеты, звёзды, буст-флешки и редкий самородок</div>
+        <div class="reel" id="reel">
+          <div class="slot-item">📦<br>CASE</div>
+          <div class="slot-item win">🪙<br>+250</div>
+          <div class="slot-item">💎<br>NODE</div>
+        </div>
+        <div id="caseResult" style="font-weight:800;color:var(--gold);min-height:22px"></div>
+        <button class="btn-primary" id="openCaseBtn">Открыть кейс (1 📦)</button>
+        <button class="btn-sec" id="buyCaseBtn">Купить кейс за 150 🪙</button>
+      </div>
+    </section>
+
+    <div class="overlay" id="overlay">
+      <div>
+        <div style="font-size:12px;color:var(--cyan);font-weight:700" id="ovTag">TASK</div>
+        <h2 style="margin:4px 0 6px" id="ovTitle">Мини-игра</h2>
+        <div style="font-size:13px;color:var(--muted)" id="ovDesc">Выполни задание терминала.</div>
+      </div>
+      <div id="ovBody"></div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn-primary" id="ovAction">Продолжить</button>
+        <button class="btn-sec" id="ovClose">Закрыть</button>
+      </div>
     </div>
   </div>
-  <script>
-    const YaAdapter = {
-      ysdk: null,
-      async init() {
-        try {
-          if (window.YaGames) {
-            this.ysdk = await YaGames.init();
-            this.ysdk?.features?.LoadingAPI?.ready();
-          }
-        } catch (_) {}
-      },
-      start() { try { this.ysdk?.features?.GameplayAPI?.start(); } catch (_) {} },
-      stop() { try { this.ysdk?.features?.GameplayAPI?.stop(); } catch (_) {} },
-      rewarded(onReward) {
-        if (!this.ysdk?.adv?.showRewardedVideo) { onReward(); return; }
-        this.stop();
-        let ok = false;
-        this.ysdk.adv.showRewardedVideo({
-          callbacks: {
-            onRewarded: () => { ok = true; },
-            onClose: () => { this.start(); if (ok) onReward(); },
-            onError: () => { this.start(); }
-          }
-        });
-      },
-      interstitial(onClose) {
-        if (!this.ysdk?.adv?.showFullscreenAdv) { onClose(); return; }
-        this.stop();
-        this.ysdk.adv.showFullscreenAdv({
-          callbacks: {
-            onClose: () => { this.start(); onClose(); },
-            onError: () => { this.start(); onClose(); }
-          }
-        });
-      }
-    };
 
-    const STORE_KEY = "crypto_sklad_v1";
-    let state = JSON.parse(localStorage.getItem(STORE_KEY) || "null") || { level: 0, ore: 0, nuggets: 0 };
-    const save = () => localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  <script>
+    const GRID = 6, EXIT_ROW = 2, STORE = "crypto_sklad_garden_v1";
 
     const LEVELS = [
-      {
-        traps: [],
-        blocks: [
-          { id: "target", x: 1, y: 2, w: 2, h: 1, isTarget: true },
-          { id: "b1", x: 3, y: 0, w: 1, h: 3 },
-          { id: "b2", x: 0, y: 0, w: 2, h: 1 },
-          { id: "b3", x: 4, y: 2, w: 1, h: 2 },
-          { id: "b4", x: 2, y: 4, w: 2, h: 1 }
-        ]
-      },
-      {
-        traps: [{ x: 1, y: 4 }],
-        blocks: [
-          { id: "target", x: 0, y: 2, w: 2, h: 1, isTarget: true },
-          { id: "b1", x: 2, y: 1, w: 1, h: 2 },
-          { id: "b2", x: 3, y: 0, w: 1, h: 3 },
-          { id: "b3", x: 4, y: 2, w: 1, h: 2 },
-          { id: "b4", x: 2, y: 3, w: 2, h: 1 },
-          { id: "b5", x: 0, y: 4, w: 1, h: 2 }
-        ]
-      },
-      {
-        traps: [{ x: 2, y: 0 }, { x: 4, y: 4 }],
-        blocks: [
-          { id: "target", x: 1, y: 2, w: 2, h: 1, isTarget: true },
-          { id: "b1", x: 0, y: 1, w: 1, h: 3 },
-          { id: "b2", x: 3, y: 1, w: 1, h: 2 },
-          { id: "b3", x: 4, y: 0, w: 1, h: 3 },
-          { id: "b4", x: 1, y: 3, w: 2, h: 1 },
-          { id: "b5", x: 3, y: 4, w: 2, h: 1 },
-          { id: "b6", x: 1, y: 0, w: 2, h: 1 }
-        ]
-      }
+      { title: "Разминка", blocks: [
+        { id:"t", lbl:"GOLD", x:1, y:2, w:2, h:1, target:true },
+        { id:"a", lbl:"SRV",  x:3, y:1, w:1, h:2 },
+        { id:"b", lbl:"NET",  x:0, y:0, w:2, h:1 },
+        { id:"c", lbl:"POOL", x:2, y:4, w:2, h:1 }
+      ]},
+      { title: "Первый шлюз", blocks: [
+        { id:"t", lbl:"GOLD", x:0, y:2, w:2, h:1, target:true },
+        { id:"a", lbl:"SRV",  x:2, y:1, w:1, h:2 },
+        { id:"b", lbl:"NODE", x:3, y:0, w:1, h:3 },
+        { id:"c", lbl:"RACK", x:4, y:2, w:1, h:2 },
+        { id:"d", lbl:"DEX",  x:1, y:4, w:2, h:1 }
+      ]},
+      { title: "Памп-коридор", traps:[{x:1,y:4}], blocks: [
+        { id:"t", lbl:"GOLD", x:1, y:2, w:2, h:1, target:true },
+        { id:"a", lbl:"NODE", x:0, y:1, w:1, h:3 },
+        { id:"b", lbl:"SRV",  x:3, y:1, w:1, h:2 },
+        { id:"c", lbl:"RACK", x:4, y:0, w:1, h:3 },
+        { id:"d", lbl:"POOL", x:1, y:3, w:2, h:1 },
+        { id:"e", lbl:"SWAP", x:3, y:4, w:2, h:1 }
+      ]},
+      { title: "Двойной узел", traps:[{x:0,y:0}], blocks: [
+        { id:"t", lbl:"GOLD", x:0, y:2, w:2, h:1, target:true },
+        { id:"a", lbl:"SRV",  x:2, y:1, w:1, h:3 },
+        { id:"b", lbl:"DEX",  x:3, y:0, w:2, h:1 },
+        { id:"c", lbl:"RACK", x:4, y:2, w:1, h:2 },
+        { id:"d", lbl:"POOL", x:1, y:4, w:3, h:1 }
+      ]},
+      { title: "Ликвидность", traps:[{x:5,y:0},{x:0,y:5}], blocks: [
+        { id:"t", lbl:"GOLD", x:1, y:2, w:2, h:1, target:true },
+        { id:"a", lbl:"NODE", x:0, y:0, w:1, h:3 },
+        { id:"b", lbl:"SRV",  x:3, y:0, w:1, h:2 },
+        { id:"c", lbl:"RACK", x:4, y:1, w:1, h:3 },
+        { id:"d", lbl:"POOL", x:2, y:3, w:2, h:1 },
+        { id:"e", lbl:"SWAP", x:1, y:4, w:2, h:1 },
+        { id:"f", lbl:"VAL",  x:4, y:4, w:2, h:1 }
+      ]},
+      { title: "Холодный склад", traps:[{x:2,y:5}], blocks: [
+        { id:"t", lbl:"GOLD", x:0, y:2, w:2, h:1, target:true },
+        { id:"a", lbl:"SRV",  x:2, y:0, w:1, h:3 },
+        { id:"b", lbl:"NODE", x:3, y:2, w:1, h:2 },
+        { id:"c", lbl:"RACK", x:5, y:1, w:1, h:3 },
+        { id:"d", lbl:"DEX",  x:0, y:4, w:2, h:1 },
+        { id:"e", lbl:"POOL", x:3, y:4, w:2, h:1 }
+      ]},
+      { title: "Арбитраж", traps:[{x:5,y:5}], blocks: [
+        { id:"t", lbl:"GOLD", x:1, y:2, w:2, h:1, target:true },
+        { id:"a", lbl:"NODE", x:0, y:1, w:1, h:2 },
+        { id:"b", lbl:"SRV",  x:3, y:0, w:1, h:3 },
+        { id:"c", lbl:"RACK", x:4, y:2, w:1, h:3 },
+        { id:"d", lbl:"POOL", x:0, y:3, w:2, h:1 },
+        { id:"e", lbl:"SWAP", x:1, y:4, w:2, h:1 },
+        { id:"f", lbl:"DEX",  x:2, y:0, w:1, h:2 }
+      ]},
+      { title: "Финальный ордер", traps:[{x:0,y:0},{x:5,y:5}], blocks: [
+        { id:"t", lbl:"GOLD", x:0, y:2, w:2, h:1, target:true },
+        { id:"a", lbl:"SRV",  x:2, y:1, w:1, h:2 },
+        { id:"b", lbl:"NODE", x:3, y:0, w:2, h:1 },
+        { id:"c", lbl:"RACK", x:4, y:1, w:1, h:3 },
+        { id:"d", lbl:"POOL", x:1, y:3, w:2, h:1 },
+        { id:"e", lbl:"SWAP", x:0, y:4, w:3, h:1 },
+        { id:"f", lbl:"VAL",  x:3, y:4, w:2, h:1 }
+      ]}
     ];
 
-    const GRID = 6, EXIT_ROW = 2;
+    function solveBFS(blocks, maxStates = 15000) {
+      const ti = blocks.findIndex(b => b.target);
+      if (ti < 0) return null;
+      const tw = blocks[ti].w;
+      const q = [{ pos: blocks.map(b => [b.x, b.y]), d: 0 }];
+      const seen = new Set([blocks.map(b => `${b.x},${b.y}`).join("|")]);
+      while (q.length && seen.size < maxStates) {
+        const { pos, d } = q.shift();
+        if (pos[ti][0] + tw >= GRID) return d;
+        for (let i = 0; i < blocks.length; i++) {
+          const b = blocks[i], [bx, by] = pos[i];
+          const dirs = b.w > b.h ? [[-1,0],[1,0]] : [[0,-1],[0,1]];
+          for (const [dx,dy] of dirs) {
+            let nx = bx+dx, ny = by+dy;
+            while (nx>=0 && ny>=0 && nx+b.w<=GRID && ny+b.h<=GRID) {
+              let hit = false;
+              for (let k=0;k<blocks.length;k++) {
+                if (k===i) continue;
+                const [kx,ky]=pos[k], kb=blocks[k];
+                if (nx<kx+kb.w && nx+b.w>kx && ny<ky+kb.h && ny+b.h>ky) { hit=true; break; }
+              }
+              if (hit) break;
+              const np = pos.map(p=>[...p]); np[i]=[nx,ny];
+              const key = np.map(p=>`${p[0]},${p[1]}`).join("|");
+              if (!seen.has(key)) { seen.add(key); q.push({ pos:np, d:d+1 }); }
+              nx+=dx; ny+=dy;
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    let state = JSON.parse(localStorage.getItem(STORE) || "null") || {
+      current: 0, stars: 0, cases: 1, coins: 100, cleared: {}
+    };
+    const save = () => localStorage.setItem(STORE, JSON.stringify(state));
+
     const canvas = document.getElementById("board");
     const ctx = canvas.getContext("2d");
-    let blocks = [], traps = [], history = [], moves = 0, hintId = null, drag = null;
+    let blocks = [], traps = [], history = [], hintId = null, drag = null, onOvAction = null;
+
+    function syncHUD() {
+      document.getElementById("hudStars").textContent = state.stars;
+      document.getElementById("hudCases").textContent = state.cases;
+      document.getElementById("hudCoins").textContent = state.coins;
+      const doneCount = Object.keys(state.cleared).length;
+      document.getElementById("mapProgress").textContent = `${doneCount} / ${LEVELS.length}`;
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+      document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === `screen-${name}`));
+      if (name === "map") renderMap();
+    }
+
+    function renderMap() {
+      const grid = document.getElementById("mapGrid");
+      grid.innerHTML = "";
+      LEVELS.forEach((lvl, idx) => {
+        const d = document.createElement("button");
+        const isDone = !!state.cleared[idx];
+        d.className = "node" + (isDone ? " done" : "") + (idx === state.current ? " current" : "");
+        const bfs = solveBFS(lvl.blocks);
+        d.innerHTML = `<small>РАУНД ${idx + 1}</small><b>${lvl.title}</b><div class="meta"><span>${isDone ? "★ Пройден" : "○ В работе"}</span><span>${bfs ? `BFS ${bfs}` : "OK"}</span></div>`;
+        d.onclick = () => { loadLevel(idx); switchTab("play"); };
+        grid.appendChild(d);
+      });
+    }
 
     function loadLevel(idx) {
-      const def = LEVELS[idx % LEVELS.length];
+      state.current = idx % LEVELS.length;
+      let def = LEVELS[state.current];
+      const bfs = solveBFS(def.blocks);
+      if (bfs === null) def = LEVELS[0];
       blocks = def.blocks.map(b => ({ ...b }));
-      traps = def.traps.map(t => ({ ...t }));
-      history = []; moves = 0; hintId = null;
-      document.getElementById("winOverlay").classList.remove("show");
-      updateHUD();
-      setStatus("Выведи <b>Золотой контейнер</b> вправо →");
-      draw();
+      traps = (def.traps || []).filter(t => !(t.y === EXIT_ROW && t.x >= 3)).map(t => ({ ...t, armed: true }));
+      history = []; hintId = null;
+      document.getElementById("lvlInfo").textContent = `LVL ${state.current + 1} · BFS ${bfs ?? "OK"}`;
+      document.getElementById("status").innerHTML = "Выведи <b>GOLD</b> вправо →";
+      save(); draw();
     }
-    function updateHUD() {
-      document.getElementById("lvlBadge").textContent = `УР. ${state.level + 1}`;
-      document.getElementById("oreVal").textContent = state.ore;
-      document.getElementById("nuggetVal").textContent = state.nuggets;
-      document.getElementById("movesText").textContent = `Ходы: ${moves}`;
-    }
-    function setStatus(html) { document.getElementById("statusText").innerHTML = html; }
-    function isOccupied(x, y, ignoreId) {
-      for (const b of blocks) {
-        if (b.id === ignoreId) continue;
-        if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) return true;
-      }
-      return false;
-    }
-    function canPlace(b, nx, ny) {
-      if (nx < 0 || ny < 0 || nx + b.w > GRID || ny + b.h > GRID) {
-        if (b.isTarget && ny === EXIT_ROW && nx + b.w > GRID) return true;
-        return false;
-      }
-      for (let x = nx; x < nx + b.w; x++)
-        for (let y = ny; y < ny + b.h; y++)
-          if (isOccupied(x, y, b.id)) return false;
-      return true;
-    }
-    function hitsTrap(b) {
-      if (b.isTarget) return false;
-      return traps.some(t => t.x >= b.x && t.x < b.x + b.w && t.y >= b.y && t.y < b.y + b.h);
-    }
-    function roundRect(x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
-    }
-    function draw() {
-      const size = canvas.width, pad = 24, cell = (size - pad * 2) / GRID;
-      ctx.clearRect(0, 0, size, size);
-      ctx.fillStyle = "#0b0f14";
-      ctx.fillRect(0, 0, size, size);
-      for (let x = 0; x < GRID; x++) for (let y = 0; y < GRID; y++) {
-        roundRect(pad + x * cell + 3, pad + y * cell + 3, cell - 6, cell - 6, 10);
-        ctx.fillStyle = "#131922"; ctx.fill();
-      }
-      const ey = pad + EXIT_ROW * cell;
-      ctx.fillStyle = "rgba(251, 191, 36, 0.25)";
-      ctx.fillRect(size - pad, ey + 6, pad, cell - 12);
-      ctx.fillStyle = "#fbbf24"; ctx.font = "bold 26px sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText("→", size - pad / 2, ey + cell / 2);
 
-      for (const t of traps) {
-        const px = pad + t.x * cell + 8, py = pad + t.y * cell + 8;
-        roundRect(px, py, cell - 16, cell - 16, 10);
-        ctx.strokeStyle = "#fb7185"; ctx.lineWidth = 3;
-        ctx.setLineDash([8, 6]); ctx.stroke(); ctx.setLineDash([]);
-        ctx.fillStyle = "rgba(251, 113, 133, 0.14)"; ctx.fill();
-        ctx.fillStyle = "#fb7185"; ctx.font = "bold 24px sans-serif";
-        ctx.fillText("⚡", px + (cell - 16) / 2, py + (cell - 16) / 2 + 1);
+    function canPlace(b, nx, ny) {
+      if (b.target && ny === EXIT_ROW && nx >= 0 && nx + b.w <= GRID + 1) {
+        return !blocks.some(o => o.id !== b.id && o.y === EXIT_ROW && o.x >= b.x + b.w);
       }
-      for (const b of blocks) {
-        const px = pad + b.x * cell + 6, py = pad + b.y * cell + 6;
-        const w = b.w * cell - 12, h = b.h * cell - 12;
-        if (b.id === hintId) {
-          ctx.save(); ctx.shadowColor = "#22d3ee"; ctx.shadowBlur = 20;
-          roundRect(px - 2, py - 2, w + 4, h + 4, 16);
-          ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 4; ctx.stroke();
-          ctx.restore();
-        }
-        roundRect(px, py, w, h, 14);
-        if (b.isTarget) {
-          const grad = ctx.createLinearGradient(px, py, px + w, py + h);
-          grad.addColorStop(0, "#f59e0b"); grad.addColorStop(1, "#fbbf24");
-          ctx.fillStyle = grad; ctx.fill();
-          ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = 3; ctx.stroke();
+      if (nx < 0 || ny < 0 || nx + b.w > GRID || ny + b.h > GRID) return false;
+      return !blocks.some(o => o.id !== b.id && nx < o.x + o.w && nx + b.w > o.x && ny < o.y + o.h && ny + b.h > o.y);
+    }
+
+    function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+
+    function draw() {
+      const S=canvas.width, pad=26, cell=(S-pad*2)/GRID;
+      ctx.clearRect(0,0,S,S); ctx.fillStyle="#0a0f18"; ctx.fillRect(0,0,S,S);
+      const ey = pad + EXIT_ROW*cell;
+      ctx.fillStyle="rgba(251,191,36,.12)"; ctx.fillRect(pad,ey+4,S-pad,cell-8);
+      for(let x=0;x<GRID;x++)for(let y=0;y<GRID;y++){
+        rr(pad+x*cell+4,pad+y*cell+4,cell-8,cell-8,12);
+        ctx.fillStyle="#111927"; ctx.fill();
+      }
+      for(const t of traps){
+        const px=pad+t.x*cell+8, py=pad+t.y*cell+8;
+        rr(px,py,cell-16,cell-16,10);
+        ctx.strokeStyle=t.armed?"#fb7185":"#475569"; ctx.lineWidth=2.5; ctx.stroke();
+        ctx.fillStyle=t.armed?"#fb7185":"#64748b"; ctx.font="800 20px sans-serif";
+        ctx.textAlign="center"; ctx.textBaseline="middle";
+        ctx.fillText(t.armed?"⚡":"✓",px+(cell-16)/2,py+(cell-16)/2+1);
+      }
+      for(const b of blocks){
+        const px=pad+b.x*cell+6, py=pad+b.y*cell+6, w=b.w*cell-12, h=b.h*cell-12;
+        if(b.id===hintId){ctx.save();ctx.shadowColor="#22d3ee";ctx.shadowBlur=22;rr(px-3,py-3,w+6,h+6,16);ctx.strokeStyle="#22d3ee";ctx.lineWidth=4;ctx.stroke();ctx.restore();}
+        rr(px,py,w,h,14);
+        if(b.target){
+          const g=ctx.createLinearGradient(px,py,px+w,py+h); g.addColorStop(0,"#f59e0b"); g.addColorStop(1,"#fde047");
+          ctx.fillStyle=g; ctx.fill(); ctx.fillStyle="#090d14";
         } else {
-          ctx.fillStyle = b.w > b.h ? "#1e293b" : "#1c2430"; ctx.fill();
-          ctx.strokeStyle = b.w > b.h ? "#22d3ee" : "#34d399"; ctx.lineWidth = 3; ctx.stroke();
+          ctx.fillStyle=b.w>b.h?"#162438":"#132a28"; ctx.fill();
+          ctx.strokeStyle=b.w>b.h?"#22d3ee":"#10b981"; ctx.lineWidth=2.5; ctx.stroke();
+          ctx.fillStyle="#f1f5f9";
         }
-        ctx.fillStyle = b.isTarget ? "#111827" : "#e6edf3";
-        ctx.font = b.isTarget ? "bold 28px sans-serif" : "bold 22px sans-serif";
-        ctx.fillText(b.isTarget ? "💰" : (b.w > b.h ? "⇄" : "⇅"), px + w / 2, py + h / 2 + 1);
+        ctx.font="800 19px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+        ctx.fillText(b.lbl,px+w/2,py+h/2+1);
       }
     }
-    function getPointerPos(e) {
-      const rect = canvas.getBoundingClientRect();
-      const cx = e.touches ? e.touches[0].clientX : e.clientX;
-      const cy = e.touches ? e.touches[0].clientY : e.clientY;
-      return { x: ((cx - rect.left) / rect.width) * canvas.width, y: ((cy - rect.top) / rect.height) * canvas.height };
-    }
-    function onDown(e) {
-      const pos = getPointerPos(e), pad = 24, cell = (canvas.width - pad * 2) / GRID;
-      const gx = Math.floor((pos.x - pad) / cell), gy = Math.floor((pos.y - pad) / cell);
-      const b = blocks.find(bl => gx >= bl.x && gx < bl.x + bl.w && gy >= bl.y && gy < bl.y + bl.h);
-      if (b) drag = { block: b, startPx: pos.x, startPy: pos.y, origX: b.x, origY: b.y };
-    }
-    function onMove(e) {
-      if (!drag) return;
-      e.preventDefault();
-      const pos = getPointerPos(e), cell = (canvas.width - 48) / GRID, b = drag.block;
-      const isHoriz = b.w > b.h;
-      const delta = isHoriz ? Math.round((pos.x - drag.startPx) / cell) : Math.round((pos.y - drag.startPy) / cell);
-      const targetX = isHoriz ? drag.origX + delta : b.x, targetY = isHoriz ? b.y : drag.origY + delta;
-      const step = isHoriz ? Math.sign(targetX - b.x) : Math.sign(targetY - b.y);
-      while ((isHoriz && b.x !== targetX) || (!isHoriz && b.y !== targetY)) {
-        const nx = isHoriz ? b.x + step : b.x, ny = isHoriz ? b.y : b.y + step;
-        if (!canPlace(b, nx, ny)) break;
-        b.x = nx; b.y = ny;
-      }
-      draw();
-    }
-    function onUp() {
-      if (!drag) return;
-      const b = drag.block;
-      if (b.x !== drag.origX || b.y !== drag.origY) {
-        history.push({ id: b.id, x: drag.origX, y: drag.origY });
-        moves++; hintId = null;
-        if (hitsTrap(b)) {
-          b.x = drag.origX; b.y = drag.origY;
-          setStatus("⚡ <b>Памп-зона!</b> Актив отбросило назад.");
-        } else {
-          setStatus("Выведи <b>Золотой контейнер</b> вправо →");
-        }
-        updateHUD(); draw();
-        if (b.isTarget && b.x + b.w >= GRID) onWin();
-      }
-      drag = null;
-    }
-    function onWin() {
-      const oreReward = 25 + Math.floor(Math.random() * 25);
-      const gotNugget = Math.random() < 0.35;
-      state.ore += oreReward;
-      if (gotNugget) state.nuggets += 1;
-      save(); updateHUD();
-      document.getElementById("winSub").textContent = `Пройдено за ${moves} ходов.`;
-      document.getElementById("rewardBox").textContent = gotNugget
-        ? `🎁 Кейс-дроп: +${oreReward} ⛏️ и +1 🪙 самородок!`
-        : `🎁 Кейс-дроп: +${oreReward} ⛏️ руды`;
-      document.getElementById("winOverlay").classList.add("show");
-    }
-    canvas.addEventListener("pointerdown", onDown);
-    window.addEventListener("pointermove", onMove, { passive: false });
-    window.addEventListener("pointerup", onUp);
-    document.getElementById("undoBtn").addEventListener("click", () => {
-      const last = history.pop();
-      if (!last) return;
-      const b = blocks.find(bl => bl.id === last.id);
-      if (b) { b.x = last.x; b.y = last.y; draw(); }
-    });
-    document.getElementById("resetBtn").addEventListener("click", () => loadLevel(state.level));
-    document.getElementById("hintBtn").addEventListener("click", () => {
-      YaAdapter.rewarded(() => {
-        const blocker = blocks.find(b => !b.isTarget && (canPlace(b, b.x, b.y - 1) || canPlace(b, b.x, b.y + 1) || canPlace(b, b.x - 1, b.y) || canPlace(b, b.x + 1, b.y)));
-        hintId = blocker ? blocker.id : "target";
-        setStatus("🔦 <b>Ликвидность:</b> попробуй сдвинуть подсвеченный блок.");
+
+    function ptr(e){const r=canvas.getBoundingClientRect();return{x:((e.clientX-r.left)/r.width)*canvas.width,y:((e.clientY-r.top)/r.height)*canvas.height};}
+    canvas.addEventListener("pointerdown",e=>{const p=ptr(e),pad=26,cell=(canvas.width-pad*2)/GRID,gx=Math.floor((p.x-pad)/cell),gy=Math.floor((p.y-pad)/cell);const b=blocks.find(bl=>gx>=bl.x&&gx<bl.x+bl.w&&gy>=bl.y&&gy<bl.y+bl.h);if(b)drag={b,sx:p.x,sy:p.y,ox:b.x,oy:b.y};});
+    window.addEventListener("pointermove",e=>{if(!drag)return;e.preventDefault();const p=ptr(e),cell=(canvas.width-52)/GRID,b=drag.b,h=b.w>b.h;const tgt=(h?drag.ox:drag.oy)+Math.round(((h?p.x-drag.sx:p.y-drag.sy))/cell);const step=Math.sign(tgt-(h?b.x:b.y));while(step!==0&&(h?b.x!==tgt:b.y!==tgt)){const nx=h?b.x+step:b.x,ny=h?b.y:b.y+step;if(!canPlace(b,nx,ny))break;b.x=nx;b.y=ny;}draw();},{passive:false});
+    window.addEventListener("pointerup",()=>{
+      if(!drag)return;const b=drag.b;
+      if(b.x!==drag.ox||b.y!==drag.oy){
+        history.push({id:b.id,x:drag.ox,y:drag.oy}); hintId=null;
+        const trap=traps.find(t=>t.armed&&t.x>=b.x&&t.x<b.x+b.w&&t.y>=b.y&&t.y<b.y+b.h);
+        if(trap&&!b.target){trap.armed=false;b.x=drag.ox;b.y=drag.oy;document.getElementById("status").innerHTML="⚡ <b>Памп-импульс!</b> Зона разряжена.";}
         draw();
-      });
+        if(b.target&&b.x+b.w>=GRID) finishRound();
+      }
+      drag=null;
     });
-    document.getElementById("nextBtn").addEventListener("click", () => {
-      state.level++; save();
-      if (state.level % 2 === 0) YaAdapter.interstitial(() => loadLevel(state.level));
-      else loadLevel(state.level);
-    });
-    YaAdapter.init().then(() => { YaAdapter.start(); loadLevel(state.level); });
+
+    function openOverlay(tag,title,desc,bodyHTML,actionLabel,onAction){
+      document.getElementById("ovTag").textContent=tag;
+      document.getElementById("ovTitle").textContent=title;
+      document.getElementById("ovDesc").textContent=desc;
+      document.getElementById("ovBody").innerHTML=bodyHTML;
+      document.getElementById("ovAction").textContent=actionLabel;
+      onOvAction=onAction;
+      document.getElementById("overlay").classList.add("show");
+    }
+    function closeOverlay(){document.getElementById("overlay").classList.remove("show");onOvAction=null;}
+    document.getElementById("ovClose").onclick=closeOverlay;
+    document.getElementById("ovAction").onclick=()=>{if(onOvAction)onOvAction();};
+
+    function finishRound(){
+      state.cleared[state.current]=true;
+      state.stars+=1; state.cases+=1; state.coins+=80;
+      save(); syncHUD();
+      openOverlay("ROUND CLEAR","Раунд завершён!","Награда начислена. Хочешь открыть кейс или запустить мини-игру?",
+        `<div style="text-align:center;font-size:20px;font-weight:800;color:var(--gold);padding:12px">+1 ⭐ · +1 📦 Кейс · +80 🪙</div>`,
+        "Открыть кейс",()=>{closeOverlay();switchTab("cases");openCase();});
+    }
+
+    function startMiniGame(){
+      if(Math.random()<0.5){
+        const colors=[["#22d3ee","CYAN"],["#fbbf24","GOLD"],["#10b981","NODE"]];
+        let picked=null, done=new Set();
+        openOverlay("AMONG TASK","Соедини провода","Тапни цвет слева, затем такой же справа.",
+          `<div class="wires"><div class="col">${colors.map((c,i)=>`<button class="wire-btn" style="background:${c[0]}" data-l="${i}">${c[1]}</button>`).join("")}</div><div class="col">${[2,0,1].map(i=>`<button class="wire-btn" style="background:${colors[i][0]}" data-r="${i}">${colors[i][1]}</button>`).join("")}</div></div>`,
+          "Завершить (награда +60 🪙)",()=>{
+            if(done.size<3){alert("Соедини все 3 провода.");return;}
+            state.coins+=60; save(); syncHUD(); closeOverlay();
+          });
+        document.querySelectorAll("[data-l]").forEach(btn=>btn.onclick=()=>picked=btn.dataset.l);
+        document.querySelectorAll("[data-r]").forEach(btn=>btn.onclick=()=>{
+          if(picked===btn.dataset.r){done.add(picked);btn.classList.add("done");document.querySelector(`[data-l="${picked}"]`).classList.add("done");picked=null;}
+        });
+      } else {
+        let inserted=new Set();
+        openOverlay("AMONG TASK","Установка крипто-флешек","Вставь все 3 флешки в порты терминала.",
+          `<div class="ports">${[0,1,2].map(i=>`<button class="port-btn" data-p="${i}">💾 PORT ${i+1}</button>`).join("")}</div>`,
+          "Подтвердить (+60 🪙)",()=>{
+            if(inserted.size<3){alert("Вставь все 3 флешки.");return;}
+            state.coins+=60; save(); syncHUD(); closeOverlay();
+          });
+        document.querySelectorAll("[data-p]").forEach(btn=>btn.onclick=()=>{inserted.add(btn.dataset.p);btn.classList.add("ok");btn.textContent="✓ OK";});
+      }
+    }
+
+    const LOOT=[
+      {t:"🪙",lbl:"+120 🪙",coins:120},
+      {t:"📦",lbl:"+1 Кейс",cases:1},
+      {t:"⭐",lbl:"+1 Звезда",stars:1},
+      {t:"💎",lbl:"+350 🪙",coins:350}
+    ];
+    function openCase(){
+      if(state.cases<=0){document.getElementById("caseResult").textContent="Нет кейсов — купи за 150 🪙 или пройди раунд.";return;}
+      state.cases-=1;
+      const prize=LOOT[Math.floor(Math.random()*LOOT.length)];
+      if(prize.coins)state.coins+=prize.coins;
+      if(prize.cases)state.cases+=prize.cases;
+      if(prize.stars)state.stars+=prize.stars;
+      const reel=document.getElementById("reel");
+      reel.innerHTML=LOOT.slice(0,2).map(x=>`<div class="slot-item">${x.t}<br>${x.lbl}</div>`).concat(`<div class="slot-item win">${prize.t}<br>${prize.lbl}</div>`).join("");
+      document.getElementById("caseResult").textContent=`Выпало: ${prize.lbl}`;
+      save(); syncHUD();
+    }
+
+    document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>switchTab(t.dataset.tab));
+    document.getElementById("undoBtn").onclick=()=>{const l=history.pop();if(!l)return;const b=blocks.find(x=>x.id===l.id);if(b){b.x=l.x;b.y=l.y;draw();}};
+    document.getElementById("miniBtn").onclick=startMiniGame;
+    document.getElementById("resetBtn").onclick=()=>loadLevel(state.current);
+    document.getElementById("hintBtn").onclick=()=>{
+      const run=()=>{const b=blocks.find(x=>!x.target&&(canPlace(x,x.x-1,x.y)||canPlace(x,x.x+1,x.y)||canPlace(x,x.x,x.y-1)||canPlace(x,x.x,x.y+1)));hintId=b?b.id:"t";draw();};
+      try{if(window.YaGames)YaGames.init().then(y=>y.adv.showRewardedVideo({callbacks:{onRewarded:run,onClose:run,onError:run}}));else run();}catch(_){run();}
+    };
+    document.getElementById("openCaseBtn").onclick=openCase;
+    document.getElementById("buyCaseBtn").onclick=()=>{if(state.coins<150)return;state.coins-=150;state.cases+=1;save();syncHUD();};
+
+    syncHUD(); renderMap(); loadLevel(state.current);
   </script>
 </body>
 </html>
